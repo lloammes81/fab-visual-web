@@ -17,6 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0d11">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/estilo.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -63,15 +66,36 @@
       </div>
     </div>
     <div class="mock rv" aria-hidden="true">
-      <span class="tag"><span lang="es">Disponible</span><span lang="en">Available</span></span>
-      <div class="top"><i></i><i></i><i></i></div>
-      <div class="app"><img src="assets/dumptrack-icono.png" alt=""><div><b>DumpTrack Pro</b><small lang="es">Gestión de dump trucks</small><small lang="en">Dump truck management</small></div><span class="ok">● Online</span></div>
-      <div class="rows">
-        <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span lang="es">Órdenes de trabajo</span><span lang="en">Work orders</span><span lang="es">Hoy</span><span lang="en">Today</span></div>
-        <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 11h4M19 9v4"/></svg><span lang="es">Pagos a choferes</span><span lang="en">Driver pay</span><span lang="es">Semana</span><span lang="en">Week</span></div>
-        <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span lang="es">Ganancias por camión</span><span lang="en">Profit per truck</span><span lang="es">Mes</span><span lang="en">Month</span></div>
+      <div class="mbar"><i></i><i></i><i></i><span>DumpTrack Pro</span></div>
+      <div class="mbody">
+        <div class="mside">
+          <img src="assets/dumptrack-icono.png" alt="">
+          <i class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></i>
+          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i>
+          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg></i>
+          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17V7a2 2 0 0 1 2-2h9v12"/><path d="M14 9h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></i>
+          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>
+        </div>
+        <div class="mmain">
+          <div class="mhead"><b><span lang="es">Resumen de la semana</span><span lang="en">Weekly summary</span></b><span class="ok"><span lang="es">Semana 47</span><span lang="en">Week 47</span></span></div>
+          <div class="kpis">
+            <div><small><span lang="es">Ingresos</span><span lang="en">Revenue</span></small><b>$18,420</b><em class="up">▲ 12%</em></div>
+            <div><small><span lang="es">Pagos choferes</span><span lang="en">Driver pay</span></small><b>$6,240</b><em><span lang="es">32 cargas</span><span lang="en">32 loads</span></em></div>
+            <div><small><span lang="es">Ganancia</span><span lang="en">Profit</span></small><b>$7,980</b><em class="up">▲ 8%</em></div>
+          </div>
+          <div class="chart">
+            <div class="bars"><i style="height:46%"></i><i style="height:62%"></i><i style="height:54%"></i><i style="height:78%"></i><i style="height:70%"></i><i class="hi" style="height:94%"></i></div>
+            <div class="days"><span lang="es">L</span><span lang="en">M</span><span lang="es">M</span><span lang="en">T</span><span lang="es">M</span><span lang="en">W</span><span lang="es">J</span><span lang="en">T</span><span lang="es">V</span><span lang="en">F</span><span lang="es">S</span><span lang="en">S</span></div>
+          </div>
+          <div class="trucks">
+            <div><span class="dot"></span><span lang="es">Camión 101</span><span lang="en">Truck 101</span><small><span lang="es">9 cargas</span><span lang="en">9 loads</span></small><b>$2,860</b></div>
+            <div><span class="dot"></span><span lang="es">Camión 104</span><span lang="en">Truck 104</span><small><span lang="es">8 cargas</span><span lang="en">8 loads</span></small><b>$2,410</b></div>
+            <div><span class="dot w"></span><span lang="es">Camión 107</span><span lang="en">Truck 107</span><small><span lang="es">7 cargas</span><span lang="en">7 loads</span></small><b>$2,105</b></div>
+          </div>
+        </div>
       </div>
-      <div class="bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:46%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:84%"></i><i style="height:76%"></i><i style="height:96%"></i></div>
+      <div class="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg><div><b><span lang="es">Semana cerrada</span><span lang="en">Week closed</span></b><small><span lang="es">Pagos de choferes listos</span><span lang="en">Driver pay ready</span></small></div></div>
+      <span class="demo"><span lang="es">Datos de ejemplo</span><span lang="en">Sample data</span></span>
     </div>
   </div>
 </section>
