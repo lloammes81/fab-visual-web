@@ -10,6 +10,7 @@
     es:{ ph:{fNom:'Tu nombre',fCom:'Nombre de tu compañía',fMail:'tu@correo.com',fTel:'(000) 000-0000',fMsg:'Cuéntanos cuántos camiones tienes y qué necesitas…'},
          subj:'Fab-Visual: consulta sobre ', falta:'Escribe tu nombre, tu correo y el mensaje.', menu:'Menú',
          enviando:'Enviando…', ok:'¡Listo! Recibimos tu mensaje y te respondemos pronto.', err:'No se pudo enviar. Escríbenos a support@fab-visual.net o inténtalo de nuevo.',
+         limite:'Enviaste varios mensajes seguidos. Espera un rato o escríbenos a support@fab-visual.net.',
          espera:'Quiero entrar a la lista de espera de ', esperaFin:'. Avísenme cuando salga.',
          wa:'Hola, vi la página de Fab-Visual y quiero información.', cerrar:'Cerrar', ant:'Anterior', sig:'Siguiente',
          fnoteMail:'Al enviar se abre tu programa de correo con el mensaje listo para mandar a support@fab-visual.net.',
@@ -17,6 +18,7 @@
     en:{ ph:{fNom:'Your name',fCom:'Your company name',fMail:'you@email.com',fTel:'(000) 000-0000',fMsg:'Tell us how many trucks you run and what you need…'},
          subj:'Fab-Visual: inquiry about ', falta:'Please enter your name, email and message.', menu:'Menu',
          enviando:'Sending…', ok:'Done! We got your message and will get back to you soon.', err:"Couldn't send. Email us at support@fab-visual.net or try again.",
+         limite:'You sent several messages in a row. Please wait a bit or email us at support@fab-visual.net.',
          espera:'I want to join the waiting list for ', esperaFin:'. Let me know when it launches.',
          wa:"Hi, I saw the Fab-Visual website and I'd like more information.", cerrar:'Close', ant:'Previous', sig:'Next',
          fnoteMail:'Sending opens your email app with the message ready to go to support@fab-visual.net.',
@@ -69,6 +71,7 @@
   });
   // Llegar desde otra página con index.html?producto=…(&espera=1)#contacto
   var desdeUrl = null;
+  if(C.descarga) document.querySelectorAll('[data-descarga]').forEach(function(a){ a.href = C.descarga; });
   try{ var q = new URLSearchParams(location.search); if(q.get('producto')) desdeUrl = { p: q.get('producto'), espera: !!q.get('espera') }; }catch(e){}
 
   if(form){
@@ -89,10 +92,13 @@
       if(C.formEndpoint){
         var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
         var txt = btn.innerHTML; btn.textContent = T[l].enviando;
+        datos.producto = o.value || prod;
         fetch(C.formEndpoint, { method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'},
-          body: JSON.stringify(Object.assign({ _subject: T[l].subj + prod, _replyto: datos.correo }, datos)) })
-          .then(function(r){ if(!r.ok) throw new Error(r.status); form.reset(); aviso('ok', T[l].ok); })
-          .catch(function(){ aviso('err', T[l].err); })
+          body: JSON.stringify(datos) })
+          .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+            if(!r.ok || j.ok === false){ var e = new Error(r.status); e.status = r.status; throw e; }
+            form.reset(); aviso('ok', T[l].ok); }); })
+          .catch(function(e){ aviso('err', e && e.status === 429 ? T[l].limite : T[l].err); })
           .then(function(){ btn.disabled = false; btn.innerHTML = txt; });
         return;
       }

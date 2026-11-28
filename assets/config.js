@@ -9,10 +9,12 @@ window.FV_CONFIG = {
   // Si está vacío, el botón verde de WhatsApp no aparece.
   whatsapp: '',
 
-  // Formulario de contacto: dirección de Formspree (gratis en formspree.io).
-  // Ej.: 'https://formspree.io/f/abcdwxyz'
-  // Si está vacío, "Enviar" abre el programa de correo del visitante.
-  formEndpoint: '',
+  // Formulario de contacto: los mensajes llegan a DumpTrack Pro Admin → "Mensajes web"
+  // y además te avisan por correo. Si está vacío, "Enviar" abre el programa de correo del visitante.
+  formEndpoint: 'https://us-central1-dumptrack-pro-4e06c.cloudfunctions.net/contactoWeb',
+
+  // Instalador de DumpTrack Pro para Windows (siempre la última versión publicada en GitHub).
+  descarga: 'https://github.com/lloammes81/dumptrack-pro/releases/latest/download/DumpTrack-Pro-Setup.exe',
 
   // Precio de referencia de DumpTrack Pro. Ej.: '$99'
   // Si está vacío, se muestra "Precio según tu flota".
