@@ -8,7 +8,7 @@ Para verla, abra `index.html` con doble clic.
 - `dumptrack-pro.html`: página propia de DumpTrack Pro (ayuda a aparecer en Google).
 - `guia-pago-choferes.html`, `guia-contador.html`: guías.
 - `privacidad.html`: política de privacidad.
-- `assets/config.js`: **AJUSTES** (WhatsApp, formulario, precio, video, capturas, testimonios, estadísticas).
+- `assets/config.js`: **AJUSTES** (WhatsApp, formulario, precio, video, capturas, testimonios, estadísticas). Se editan desde **DumpTrack Pro Admin → Sitio web**: al guardar, la consola sube el cambio a GitHub y la página se actualiza en 1–2 minutos. Si vas a editar archivos a mano en esta carpeta, corre antes `git pull` para traer lo que cambió la consola.
 - `assets/estilo.css`: el diseño de todas las páginas.
 - `assets/sitio.js`: el funcionamiento (idioma, menú, formulario, calculadora…). No hace falta tocarlo.
 - `assets/compartir.png`: la imagen que sale al compartir el enlace por WhatsApp o Facebook.
