@@ -1,0 +1,2 @@
+Ponga aqui las capturas de pantalla de DumpTrack Pro (PNG o JPG) y agreguelas en assets/config.js -> capturas.
+Use datos de ejemplo: no muestre nombres, montos ni datos de clientes reales.

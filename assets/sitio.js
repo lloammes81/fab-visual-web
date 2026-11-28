@@ -1,0 +1,215 @@
+/* Fab-Visual — funciones de la página (idioma, menú, formulario, calculadora, etc.) */
+(function(){
+  var C = window.FV_CONFIG || {};
+  var root = document.documentElement;
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+  var T = {
+    es:{ ph:{fNom:'Tu nombre',fCom:'Nombre de tu compañía',fMail:'tu@correo.com',fTel:'(000) 000-0000',fMsg:'Cuéntanos cuántos camiones tienes y qué necesitas…'},
+         subj:'Fab-Visual: consulta sobre ', falta:'Escribe tu nombre, tu correo y el mensaje.', menu:'Menú',
+         enviando:'Enviando…', ok:'¡Listo! Recibimos tu mensaje y te respondemos pronto.', err:'No se pudo enviar. Escríbenos a support@fab-visual.net o inténtalo de nuevo.',
+         espera:'Quiero entrar a la lista de espera de ', esperaFin:'. Avísenme cuando salga.',
+         wa:'Hola, vi la página de Fab-Visual y quiero información.', cerrar:'Cerrar', ant:'Anterior', sig:'Siguiente',
+         fnoteMail:'Al enviar se abre tu programa de correo con el mensaje listo para mandar a support@fab-visual.net.',
+         fnoteForm:'Tu mensaje nos llega directo. Te respondemos personalmente.' },
+    en:{ ph:{fNom:'Your name',fCom:'Your company name',fMail:'you@email.com',fTel:'(000) 000-0000',fMsg:'Tell us how many trucks you run and what you need…'},
+         subj:'Fab-Visual: inquiry about ', falta:'Please enter your name, email and message.', menu:'Menu',
+         enviando:'Sending…', ok:'Done! We got your message and will get back to you soon.', err:"Couldn't send. Email us at support@fab-visual.net or try again.",
+         espera:'I want to join the waiting list for ', esperaFin:'. Let me know when it launches.',
+         wa:"Hi, I saw the Fab-Visual website and I'd like more information.", cerrar:'Close', ant:'Previous', sig:'Next',
+         fnoteMail:'Sending opens your email app with the message ready to go to support@fab-visual.net.',
+         fnoteForm:'Your message comes straight to us. We answer personally.' }
+  };
+  var titles = { es: root.getAttribute('data-title-es') || document.title, en: root.getAttribute('data-title-en') || document.title };
+  var lang = function(){ return root.getAttribute('data-lang') === 'en' ? 'en' : 'es'; };
+
+  /* ── idioma ── */
+  function guardar(l){ try{ localStorage.setItem('fv-lang', l); }catch(e){} }
+  function leer(){ try{ return localStorage.getItem('fv-lang'); }catch(e){ return null; } }
+  var alCambiar = [];
+  function poner(l){
+    if(!T[l]) l = 'es';
+    root.lang = l; root.setAttribute('data-lang', l); document.title = titles[l];
+    Object.keys(T[l].ph).forEach(function(id){ var el = document.getElementById(id); if(el) el.placeholder = T[l].ph[id]; });
+    $$('option[data-'+l+']').forEach(function(o){ o.textContent = o.getAttribute('data-'+l); });
+    $$('.lang button').forEach(function(b){ var on = b.getAttribute('data-set') === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    var m = $('#menu'); if(m) m.setAttribute('aria-label', T[l].menu);
+    alCambiar.forEach(function(f){ f(l); });
+  }
+  $$('.lang button').forEach(function(b){ b.addEventListener('click', function(){ var l = b.getAttribute('data-set'); poner(l); guardar(l); }); });
+
+  /* ── menú en el celular ── */
+  var menu = $('#menu'), links = $('#links');
+  if(menu && links){
+    menu.addEventListener('click', function(){ var o = links.classList.toggle('open'); menu.setAttribute('aria-expanded', o); });
+    links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ links.classList.remove('open'); menu.setAttribute('aria-expanded', false); }); });
+  }
+
+  /* ── borde de la barra al bajar ── */
+  var hd = $('header');
+  if(hd){ var sc = function(){ hd.classList.toggle('sc', window.scrollY > 8); }; sc(); window.addEventListener('scroll', sc, {passive:true}); }
+
+  /* ── formulario ── */
+  var form = $('#form'), prodSel = $('#fProd'), msg = $('#fMsg');
+  function elegir(prod, texto){
+    if(prodSel && prod) prodSel.value = prod;
+    if(msg && texto && !msg.value.trim()) msg.value = texto;
+  }
+  $$('[data-prod]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var p = a.getAttribute('data-prod'), l = lang(), txt = '';
+      if(a.hasAttribute('data-espera')){
+        var o = prodSel && prodSel.querySelector('option[value="'+p+'"]');
+        txt = T[l].espera + (o ? (o.getAttribute('data-'+l) || o.textContent) : p) + T[l].esperaFin;
+      }
+      elegir(p, txt);
+    });
+  });
+  // Llegar desde otra página con index.html?producto=…(&espera=1)#contacto
+  var desdeUrl = null;
+  try{ var q = new URLSearchParams(location.search); if(q.get('producto')) desdeUrl = { p: q.get('producto'), espera: !!q.get('espera') }; }catch(e){}
+
+  if(form){
+    var fnote = form.querySelector('.fnote [lang="es"]'), fnoteEn = form.querySelector('.fnote [lang="en"]');
+    if(C.formEndpoint){ if(fnote) fnote.textContent = T.es.fnoteForm; if(fnoteEn) fnoteEn.textContent = T.en.fnoteForm; }
+    var aviso = function(clase, texto){
+      var p = form.querySelector('.fmsg');
+      if(!p){ p = document.createElement('p'); p.setAttribute('role','status'); form.appendChild(p); }
+      p.className = 'fmsg ' + clase; p.textContent = texto;
+    };
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var l = lang(), v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      if(!v('fNom') || !v('fMail') || !v('fMsg')){ aviso('err', T[l].falta); return; }
+      if(form.querySelector('.hp input') && form.querySelector('.hp input').value) return; // robot
+      var o = prodSel.options[prodSel.selectedIndex], prod = o.textContent;
+      var datos = { nombre:v('fNom'), compania:v('fCom'), correo:v('fMail'), telefono:v('fTel'), producto:prod, mensaje:v('fMsg'), idioma:l };
+      if(C.formEndpoint){
+        var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+        var txt = btn.innerHTML; btn.textContent = T[l].enviando;
+        fetch(C.formEndpoint, { method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'},
+          body: JSON.stringify(Object.assign({ _subject: T[l].subj + prod, _replyto: datos.correo }, datos)) })
+          .then(function(r){ if(!r.ok) throw new Error(r.status); form.reset(); aviso('ok', T[l].ok); })
+          .catch(function(){ aviso('err', T[l].err); })
+          .then(function(){ btn.disabled = false; btn.innerHTML = txt; });
+        return;
+      }
+      var cuerpo = [(l==='es'?'Nombre: ':'Name: ')+datos.nombre, (l==='es'?'Compañía: ':'Company: ')+datos.compania, (l==='es'?'Correo: ':'Email: ')+datos.correo,
+                    (l==='es'?'Teléfono: ':'Phone: ')+datos.telefono, (l==='es'?'Me interesa: ':'Interested in: ')+prod, '', datos.mensaje].join('\n');
+      location.href = 'mailto:support@fab-visual.net?subject=' + encodeURIComponent(T[l].subj + prod) + '&body=' + encodeURIComponent(cuerpo);
+    });
+  }
+
+  /* ── WhatsApp ── */
+  var waNum = String(C.whatsapp || '').replace(/\D/g, '');
+  if(waNum){
+    var wa = document.createElement('a');
+    wa.className = 'wa'; wa.target = '_blank'; wa.rel = 'noopener';
+    wa.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span class="t"><span lang="es">Escríbenos</span><span lang="en">Message us</span></span>';
+    var setWa = function(l){ wa.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(T[l].wa); wa.setAttribute('aria-label', 'WhatsApp'); };
+    alCambiar.push(setWa);
+    document.body.appendChild(wa);
+    $$('[data-wa]').forEach(function(el){ el.hidden = false; var a = el.querySelector('a'); if(a){ alCambiar.push(function(l){ a.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(T[l].wa); }); } });
+  }
+
+  /* ── precio ── */
+  if(C.precioDesde){
+    $$('[data-precio]').forEach(function(el){
+      el.innerHTML = '<span lang="es">Desde</span><span lang="en">From</span> ' + esc(C.precioDesde) +
+        ' <small><span lang="es">' + esc((C.precioPeriodo||{}).es || '') + '</span><span lang="en">' + esc((C.precioPeriodo||{}).en || '') + '</span></small>';
+    });
+  }
+
+  /* ── video ── */
+  var vSec = $('#video');
+  if(vSec && C.video){
+    var box = vSec.querySelector('.vid'), v = String(C.video);
+    if(/\.(mp4|webm)$/i.test(v)) box.innerHTML = '<video src="' + esc(v) + '" controls preload="metadata" playsinline></video>';
+    else box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v) + '?rel=0" title="DumpTrack Pro" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    vSec.hidden = false;
+  }
+
+  /* ── capturas + visor ── */
+  var gSec = $('#capturas'), caps = (C.capturas || []).filter(function(c){ return c && c.img; });
+  if(gSec && caps.length){
+    var gal = gSec.querySelector('.gal');
+    gal.innerHTML = caps.map(function(c, i){
+      return '<button type="button" data-i="' + i + '"><img src="' + esc(c.img) + '" alt="" loading="lazy"><span><span lang="es">' + esc(c.es) + '</span><span lang="en">' + esc(c.en || c.es) + '</span></span></button>';
+    }).join('');
+    gSec.hidden = false;
+    var lb = null, cur = 0, ultimo = null;
+    var mostrar = function(i){
+      cur = (i + caps.length) % caps.length;
+      lb.querySelector('img').src = caps[cur].img;
+      lb.querySelector('p').innerHTML = '<span lang="es">' + esc(caps[cur].es) + '</span><span lang="en">' + esc(caps[cur].en || caps[cur].es) + '</span>';
+    };
+    var cerrar = function(){ if(lb){ lb.remove(); lb = null; document.removeEventListener('keydown', teclas); if(ultimo) ultimo.focus(); } };
+    var teclas = function(e){ if(e.key === 'Escape') cerrar(); if(e.key === 'ArrowRight') mostrar(cur + 1); if(e.key === 'ArrowLeft') mostrar(cur - 1); };
+    gal.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-i]'); if(!b) return;
+      ultimo = b; var l = lang();
+      lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true');
+      lb.innerHTML = '<div><img alt=""><p></p></div><button class="x" aria-label="' + T[l].cerrar + '">×</button>' +
+        (caps.length > 1 ? '<button class="pv" aria-label="' + T[l].ant + '">‹</button><button class="nx" aria-label="' + T[l].sig + '">›</button>' : '');
+      lb.addEventListener('click', function(ev){
+        if(ev.target === lb || ev.target.classList.contains('x')) cerrar();
+        else if(ev.target.classList.contains('pv')) mostrar(cur - 1);
+        else if(ev.target.classList.contains('nx')) mostrar(cur + 1);
+      });
+      document.body.appendChild(lb); mostrar(+b.getAttribute('data-i'));
+      document.addEventListener('keydown', teclas); lb.querySelector('.x').focus();
+    });
+  }
+
+  /* ── testimonios ── */
+  var tSec = $('#testimonios'), tes = (C.testimonios || []).filter(function(t){ return t && t.nombre && (t.es || t.en); });
+  if(tSec && tes.length){
+    tSec.querySelector('.testi').innerHTML = tes.map(function(t){
+      var cam = t.camiones ? ' · ' + esc(t.camiones) + ' <span lang="es">camiones</span><span lang="en">trucks</span>' : '';
+      return '<figure><blockquote><span lang="es">' + esc(t.es || t.en) + '</span><span lang="en">' + esc(t.en || t.es) + '</span></blockquote>' +
+             '<figcaption><b>' + esc(t.nombre) + '</b>' + esc(t.compania || '') + cam + '</figcaption></figure>';
+    }).join('');
+    tSec.hidden = false;
+  }
+
+  /* ── calculadora ── */
+  var calc = $('#calc');
+  if(calc){
+    var num = function(id){ var n = parseFloat(document.getElementById(id).value); return isFinite(n) && n > 0 ? n : 0; };
+    var fmt = function(n, d){ return n.toLocaleString(lang() === 'es' ? 'es-US' : 'en-US', {maximumFractionDigits: d || 0}); };
+    var calcular = function(){
+      var semana = (num('cCho') * num('cMinCho') + num('cCam') * num('cMinCam')) / 60;
+      var anio = semana * 52, dinero = anio * num('cHora');
+      $('#rSem').textContent = fmt(semana, 1);
+      $('#rAnio').textContent = fmt(anio);
+      $('#rDin').textContent = '$' + fmt(dinero);
+      $('#rDias').textContent = fmt(anio / 8);
+    };
+    calc.addEventListener('input', calcular);
+    alCambiar.push(calcular);
+  }
+
+  /* ── estadísticas (Cloudflare Web Analytics, sin cookies) ── */
+  if(C.cloudflareToken){
+    var s = document.createElement('script'); s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({token: C.cloudflareToken})); document.head.appendChild(s);
+  }
+
+  /* ── aparición suave al bajar ── */
+  var els = $$('.rv');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  } else els.forEach(function(el){ el.classList.add('in'); });
+
+  var ano = $('#ano'); if(ano) ano.textContent = new Date().getFullYear();
+
+  poner(leer() || ((navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en'));
+
+  if(desdeUrl && prodSel){
+    var l0 = lang(), o0 = prodSel.querySelector('option[value="' + desdeUrl.p.replace(/"/g, '') + '"]');
+    if(o0) elegir(desdeUrl.p, desdeUrl.espera ? T[l0].espera + (o0.getAttribute('data-' + l0) || o0.textContent) + T[l0].esperaFin : '');
+  }
+})();
