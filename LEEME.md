@@ -21,7 +21,7 @@ Lo que esté vacío no se muestra en la página. Al llenarlo, aparece solo.
 |---|---|
 | Botón de WhatsApp | `whatsapp: '1XXXXXXXXXX'` (código de país + número) |
 | Formulario directo | Ya está activo: los mensajes llegan a DumpTrack Pro Admin → **Mensajes web** y te avisan por correo (función `contactoWeb` de Firebase). Máximo 5 mensajes por hora por visitante. |
-| Descarga del programa | El botón "Descargar para Windows" baja `DumpTrack-Pro-Setup.exe` del último lanzamiento de GitHub (lloammes81/dumptrack-pro). **Cada lanzamiento nuevo debe llevar ese archivo adjunto**, o el link deja de funcionar. |
+| Descarga del programa | El botón "Descargar para Windows" baja `DumpTrack-Pro-Setup.exe` del último lanzamiento de GitHub (lloammes81/dumptrack-pro). **Cada lanzamiento nuevo debe llevar ese archivo adjunto**, o el link deja de funcionar: publique siempre con `C:\dumptrack pro\publicar.bat` (después de `build.bat`), que sube el zip, el .sha256 y el instalador juntos. |
 | Precio | `precioDesde: '$99'` → muestra "Desde $99 al mes" |
 | Video | El código de YouTube o `'assets/demo.mp4'` |
 | Capturas | Guarde las imágenes en `assets/capturas/` y agréguelas a la lista `capturas`. Use datos de ejemplo, nunca de clientes reales. |
