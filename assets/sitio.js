@@ -82,6 +82,41 @@
       if(!p){ p = document.createElement('p'); p.setAttribute('role','status'); form.appendChild(p); }
       p.className = 'fmsg ' + clase; p.textContent = texto;
     };
+    // Mensaje enviado: número de confirmación en pantalla (y aviso de que llegó al correo).
+    var confirmado = function(l, num, correo, enviado){
+      var p = form.querySelector('.fmsg');
+      if(!p){ p = document.createElement('p'); p.setAttribute('role','status'); form.appendChild(p); }
+      p.className = 'fmsg ok fconf'; p.textContent = '';
+      var t1 = document.createElement('b'); t1.textContent = l === 'en' ? 'Done! We got your message.' : '¡Listo! Recibimos tu mensaje.';
+      var t2 = document.createElement('span'); t2.textContent = l === 'en' ? 'Your confirmation number' : 'Tu número de confirmación';
+      var t3 = document.createElement('strong'); t3.textContent = num;
+      var t4 = document.createElement('small');
+      t4.textContent = enviado ? (l === 'en' ? 'We also sent it to ' + correo + '. We will answer you personally soon.' : 'También te lo enviamos a ' + correo + '. Te respondemos personalmente muy pronto.')
+                               : (l === 'en' ? 'Keep this number. We will answer you personally soon.' : 'Guarda este número. Te respondemos personalmente muy pronto.');
+      [t1, t2, t3, t4].forEach(function(x){ p.appendChild(x); });
+      p.scrollIntoView({behavior:'smooth', block:'center'});
+    };
+    // Teléfono con sus espacios mientras se escribe: 5612368835 → (561) 236-8835.
+    // Si empieza con + (otro país) se deja como lo escriba el cliente.
+    var tel = document.getElementById('fTel');
+    if(tel){
+      tel.setAttribute('inputmode', 'tel'); tel.setAttribute('maxlength', '22');
+      var formatoTel = function(val){
+        if(/^\s*\+/.test(val) && !/^\s*\+\s*1/.test(val)) return val;
+        var d = val.replace(/\D/g, ''), pre = '';
+        if(d.length > 10 && d[0] === '1'){ pre = '+1 '; d = d.slice(1); }
+        d = d.slice(0, 10);
+        if(!d) return pre.trim();
+        if(d.length < 4) return pre + '(' + d;
+        if(d.length < 7) return pre + '(' + d.slice(0,3) + ') ' + d.slice(3);
+        return pre + '(' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6);
+      };
+      tel.addEventListener('input', function(e){
+        if(e.inputType && e.inputType.indexOf('delete') === 0) return;   // al borrar, no se reacomoda
+        var n = formatoTel(tel.value); if(n !== tel.value) tel.value = n;
+      });
+      tel.addEventListener('blur', function(){ tel.value = formatoTel(tel.value); });
+    }
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var l = lang(), v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
@@ -97,7 +132,9 @@
           body: JSON.stringify(datos) })
           .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
             if(!r.ok || j.ok === false){ var e = new Error(r.status); e.status = r.status; throw e; }
-            form.reset(); aviso('ok', T[l].ok); }); })
+            form.reset();
+            if(j.confirmacion) confirmado(l, j.confirmacion, datos.correo, j.enviado !== false);
+            else aviso('ok', T[l].ok); }); })
           .catch(function(e){ aviso('err', e && e.status === 429 ? T[l].limite : T[l].err); })
           .then(function(){ btn.disabled = false; btn.innerHTML = txt; });
         return;
