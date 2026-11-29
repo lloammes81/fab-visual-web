@@ -145,6 +145,39 @@
     });
   }
 
+  /* ── Descargar DumpTrack Pro: pide nombre+correo, genera un código ──
+     (ver functions/index.js → pedirDescarga, y admin-dev.html → "Mensajes
+     del sitio" no aplica acá: esto se valida al registrar la empresa en
+     la app, ver app.py → register_company). Sin estos elementos (otras
+     páginas) no hace nada. */
+  (function(){
+    var btn = document.getElementById('descBtn'), band0 = document.getElementById('descargar'),
+        bandForm = document.getElementById('descForm'), bandListo = document.getElementById('descListo'),
+        pedir = document.getElementById('descPedir');
+    if(!btn || !bandForm || !bandListo || !pedir) return;
+    var err = document.getElementById('descErr');
+    var mostrarErr = function(msg){ if(!err) return; err.className = 'fmsg err'; err.hidden = false; err.textContent = msg; };
+    btn.addEventListener('click', function(){ band0.hidden = true; bandForm.hidden = false; });
+    pedir.addEventListener('click', function(){
+      var l = lang();
+      var nom = (document.getElementById('descNom').value || '').trim();
+      var mail = (document.getElementById('descMail').value || '').trim();
+      if(err) err.hidden = true;
+      if(!nom || !mail){ mostrarErr(T[l].falta); return; }
+      if(!C.pedirDescargaEndpoint){ mostrarErr(T[l].err); return; }
+      pedir.disabled = true; var txt = pedir.innerHTML; pedir.textContent = T[l].enviando;
+      fetch(C.pedirDescargaEndpoint, { method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'},
+        body: JSON.stringify({ nombre:nom, correo:mail }) })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+          if(!r.ok || j.ok === false){ var e = new Error(r.status); e.status = r.status; throw e; }
+          bandForm.hidden = true; bandListo.hidden = false;
+          var cc = document.getElementById('descCodigo'); if(cc) cc.textContent = j.codigo || '';
+        }); })
+        .catch(function(e){ pedir.disabled = false; pedir.innerHTML = txt;
+          mostrarErr(e && e.status === 429 ? T[l].limite : T[l].err); });
+    });
+  })();
+
   /* ── WhatsApp ── */
   var waNum = String(C.whatsapp || '').replace(/\D/g, '');
   if(waNum){
