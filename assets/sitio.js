@@ -284,3 +284,43 @@
     });
   }
 })();
+
+/* ── visor del programa: cambia de pantalla sola, con pestañas Broker / Owner Operator ── */
+(function(){
+  var pv = document.querySelector('.pv'); if (!pv) return;
+  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tabs = pv.querySelectorAll('.pv-tabs button'), dots = pv.querySelector('.pv-dots'),
+      nom = pv.querySelector('.pv-name'), des = pv.querySelector('.pv-desc'), prog = pv.querySelector('.pv-prog span');
+  var set = null, slides = [], i = 0, t = 0, pausa = false, visible = true, DUR = 6500;
+  function lang(){ return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'es'; }
+  function mostrar(n){
+    if (!slides.length) return;
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === i); var im = s.querySelector('img'); if (k === i && im) im.loading = 'eager'; });
+    var sig = slides[(i + 1) % slides.length].querySelector('img'); if (sig) sig.loading = 'eager';
+    [].forEach.call(dots.children, function(d, k){ d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+    var s = slides[i], l = lang();
+    nom.textContent = s.dataset[l === 'en' ? 'en' : 'es']; des.textContent = s.dataset[l === 'en' ? 'ten' : 'tes'];
+    if (prog && !quieto){ prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
+    programar();
+  }
+  function programar(){ clearTimeout(t); if (quieto) return; t = setTimeout(function(){ if (!pausa && visible && !document.hidden) mostrar(i + 1); else programar(); }, DUR); }
+  function elegir(clave){
+    tabs.forEach(function(b){ var on = b.dataset.set === clave; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    pv.querySelectorAll('.pv-set').forEach(function(g){ var on = g.dataset.set === clave; g.classList.toggle('on', on); if (on) set = g; });
+    slides = [].slice.call(set.querySelectorAll('.pv-s'));
+    dots.innerHTML = '';
+    slides.forEach(function(s, k){ var d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab');
+      d.setAttribute('aria-label', s.dataset.es); d.addEventListener('click', function(){ mostrar(k); }); dots.appendChild(d); });
+    mostrar(0);
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ elegir(b.dataset.set); }); });
+  pv.addEventListener('mouseenter', function(){ pausa = true; });
+  pv.addEventListener('mouseleave', function(){ pausa = false; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(pv);
+  new MutationObserver(function(){ mostrar(i); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-lang']});
+  var x0 = null;
+  pv.querySelector('.pv-screen').addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+  pv.querySelector('.pv-screen').addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) mostrar(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  elegir('broker');
+})();
