@@ -219,3 +219,68 @@
     if(o0) elegir(desdeUrl.p, desdeUrl.espera ? T[l0].espera + (o0.getAttribute('data-' + l0) || o0.textContent) + T[l0].esperaFin : '');
   }
 })();
+
+/* ── ambiente futurista: luces de fondo, red de nodos, gráfico en vivo, luz bajo el cursor ── */
+(function(){
+  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var amb = document.createElement('div'); amb.className = 'amb'; amb.setAttribute('aria-hidden','true');
+  amb.innerHTML = '<i></i><i></i><i></i>'; document.body.insertBefore(amb, document.body.firstChild);
+  if(quieto) return;
+
+  // red de nodos (como la línea con círculos del logo) en el encabezado de cada página
+  document.querySelectorAll('.hero,.phero').forEach(function(sec){
+    var cv = document.createElement('canvas'); cv.className = 'red'; cv.setAttribute('aria-hidden','true');
+    sec.insertBefore(cv, sec.firstChild);
+    var cx = cv.getContext('2d'), W = 0, H = 0, pts = [], vivo = false, raf = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var mouse = {x:-999, y:-999};
+    function medir(){
+      W = sec.clientWidth; H = sec.clientHeight; cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+      var n = Math.round(Math.min(70, W*H/16000)); pts = [];
+      for(var i=0;i<n;i++) pts.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35, r:Math.random()*1.8+1.1});
+    }
+    function cuadro(){
+      cx.clearRect(0,0,W,H);
+      for(var i=0;i<pts.length;i++){
+        var p = pts[i]; p.x += p.vx; p.y += p.vy;
+        if(p.x<0||p.x>W) p.vx*=-1;
+        if(p.y<0||p.y>H) p.vy*=-1;
+        for(var j=i+1;j<pts.length;j++){
+          var q = pts[j], dx = p.x-q.x, dy = p.y-q.y, d = dx*dx+dy*dy;
+          if(d < 16000){ cx.strokeStyle = 'rgba(63,184,180,'+(0.38*(1-d/16000))+')'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.stroke(); }
+        }
+        var mx = p.x-mouse.x, my = p.y-mouse.y, md = mx*mx+my*my;
+        if(md < 26000){ cx.strokeStyle = 'rgba(116,214,207,'+(0.45*(1-md/26000))+')'; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(mouse.x,mouse.y); cx.stroke(); }
+        cx.fillStyle = 'rgba(130,225,218,.95)'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
+      }
+      raf = vivo ? requestAnimationFrame(cuadro) : 0;
+    }
+    function arrancar(){ if(!vivo && !document.hidden){ vivo = true; raf = requestAnimationFrame(cuadro); } }
+    function parar(){ vivo = false; if(raf) cancelAnimationFrame(raf); raf = 0; }
+    medir();
+    var t; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(medir, 200); });
+    sec.addEventListener('pointermove', function(e){ var b = sec.getBoundingClientRect(); mouse.x = e.clientX-b.left; mouse.y = e.clientY-b.top; });
+    sec.addEventListener('pointerleave', function(){ mouse.x = mouse.y = -999; });
+    if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ if(es[0].isIntersecting) arrancar(); else parar(); }).observe(sec); } else arrancar();
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) parar(); else arrancar(); });
+  });
+
+  // gráfico del panel de ejemplo "en vivo"
+  var barras = document.querySelectorAll('.mock .bars i');
+  if(barras.length){
+    var base = [].map.call(barras, function(b){ return parseFloat(b.style.height) || 50; });
+    setInterval(function(){
+      if(document.hidden) return;
+      barras.forEach(function(b,i){ var v = base[i] + (Math.random()-.5)*22; b.style.height = Math.max(25, Math.min(100, v))+'%'; });
+    }, 2600);
+  }
+
+  // luz que sigue al cursor en las tarjetas
+  if(matchMedia('(hover: hover)').matches){
+    document.querySelectorAll('.prod,.feat,.ver,.guide').forEach(function(c){
+      if(getComputedStyle(c).position === 'static') c.style.position = 'relative';
+      var s = document.createElement('span'); s.className = 'spot'; s.setAttribute('aria-hidden','true');
+      c.insertBefore(s, c.firstChild); c.classList.add('spot-on');
+      c.addEventListener('pointermove', function(e){ var b = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX-b.left)+'px'); c.style.setProperty('--my', (e.clientY-b.top)+'px'); });
+    });
+  }
+})();
