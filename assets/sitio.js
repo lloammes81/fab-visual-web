@@ -88,7 +88,7 @@
       if(!v('fNom') || !v('fMail') || !v('fMsg')){ aviso('err', T[l].falta); return; }
       if(form.querySelector('.hp input') && form.querySelector('.hp input').value) return; // robot
       var o = prodSel.options[prodSel.selectedIndex], prod = o.textContent;
-      var datos = { nombre:v('fNom'), compania:v('fCom'), correo:v('fMail'), telefono:v('fTel'), producto:prod, mensaje:v('fMsg'), idioma:l };
+      var datos = { nombre:v('fNom'), compania:v('fCom'), correo:v('fMail'), telefono:v('fTel'), producto:prod, mensaje:v('fMsg'), idioma:l, pagina:location.pathname };
       if(C.formEndpoint){
         var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
         var txt = btn.innerHTML; btn.textContent = T[l].enviando;
