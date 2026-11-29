@@ -391,3 +391,19 @@
   vis.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
   vis.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) mover(dx < 0 ? 1 : -1); x0 = null; });
 })();
+
+/* ── fondos de las tarjetas: copia el icono de cada tarjeta como sombra grande, más un patrón de nodos ── */
+(function(){
+  document.querySelectorAll('.prod,.feat,.ver,.guide,.why>div').forEach(function(c){
+    if (c.querySelector(':scope>.sombra')) return;
+    var ic = c.querySelector('.ic svg, .ic img, .vic svg, .n svg, :scope>svg, svg');
+    if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
+    c.classList.add('sombra-on');
+    var pat = document.createElement('span'); pat.className = 'patron'; pat.setAttribute('aria-hidden', 'true');
+    c.insertBefore(pat, c.firstChild);
+    if (!ic) return;
+    var s = document.createElement('span'); s.className = 'sombra'; s.setAttribute('aria-hidden', 'true');
+    var copia = ic.cloneNode(true); copia.removeAttribute('id'); if (copia.tagName === 'IMG') copia.alt = '';
+    s.appendChild(copia); c.insertBefore(s, c.firstChild);
+  });
+})();

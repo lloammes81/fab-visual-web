@@ -556,3 +556,34 @@ h1 em{background-image:linear-gradient(110deg,var(--acc) 0%,var(--acc2) 30%,#d9f
 .fmsg.fconf span{margin-top:6px;font:700 11px var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--acc2)}
 .fmsg.fconf strong{font:800 26px/1.2 Consolas,ui-monospace,monospace;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(63,184,180,.6);user-select:all}
 .fmsg.fconf small{color:var(--mut);font-size:13.5px;max-width:420px}
+
+/* ── fondos de las tarjetas: el icono de cada una como sombra + patrón de nodos (sin imágenes que descargar) ── */
+.sombra-on{isolation:isolate;overflow:hidden}
+.sombra-on>.sombra,.sombra-on>.patron{position:absolute;z-index:-1;pointer-events:none}
+.sombra{right:-30px;bottom:-38px;width:170px;height:170px;color:var(--acc2);opacity:.085;rotate:-12deg;
+  filter:blur(1.4px) drop-shadow(0 0 22px rgba(63,184,180,.7));transition:opacity .5s,rotate .6s cubic-bezier(.2,.8,.2,1),scale .6s cubic-bezier(.2,.8,.2,1)}
+.sombra svg{width:100%;height:100%;display:block}
+.sombra svg *{stroke-width:1.15}
+.sombra img{width:100%;height:100%;object-fit:contain;filter:grayscale(1) brightness(1.7);opacity:.9}
+.sombra-on:hover>.sombra{opacity:.16;rotate:-4deg;scale:1.08}
+.patron{inset:0;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%2374d6cf' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M0 30h38l14 14h30l12-12h26M60 0v18l-8 8v26M90 120V96l10-10h20M0 92h26l12 12v16'/%3E%3Ccircle cx='52' cy='44' r='2.6'/%3E%3Ccircle cx='94' cy='32' r='2.6'/%3E%3Ccircle cx='52' cy='52' r='2'/%3E%3Ccircle cx='100' cy='86' r='2.6'/%3E%3Ccircle cx='38' cy='104' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:120px 120px;
+  -webkit-mask-image:radial-gradient(130% 90% at 100% 100%,#000 0,rgba(0,0,0,.35) 45%,transparent 75%);
+  mask-image:radial-gradient(130% 90% at 100% 100%,#000 0,rgba(0,0,0,.35) 45%,transparent 75%)}
+.sombra-on::selection{background:rgba(63,184,180,.3)}
+/* luz suave en la esquina */
+.sombra-on>.patron::after{content:"";position:absolute;right:-20%;bottom:-40%;width:80%;height:90%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(63,184,180,.16),transparent)}
+/* sección DumpTrack: en verde */
+.dt .sombra{color:var(--dt2);filter:blur(1.4px) drop-shadow(0 0 22px rgba(126,211,33,.55))}
+.dt .patron{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%239be84a' stroke-opacity='.14' stroke-width='1'%3E%3Cpath d='M0 30h38l14 14h30l12-12h26M60 0v18l-8 8v26M90 120V96l10-10h20M0 92h26l12 12v16'/%3E%3Ccircle cx='52' cy='44' r='2.6'/%3E%3Ccircle cx='94' cy='32' r='2.6'/%3E%3Ccircle cx='100' cy='86' r='2.6'/%3E%3Ccircle cx='38' cy='104' r='2.6'/%3E%3C/g%3E%3C/svg%3E")}
+.dt .patron::after{background:radial-gradient(closest-side,rgba(126,211,33,.12),transparent)}
+.feat .sombra,.why>div .sombra{width:120px;height:120px;right:-22px;bottom:-26px}
+@media (prefers-reduced-motion:reduce){.sombra{transition:none}}
+/* sombras más visibles */
+.sombra{width:230px;height:230px;right:-40px;bottom:-50px;opacity:.17;filter:blur(.8px) drop-shadow(0 0 26px rgba(63,184,180,.8))}
+.sombra-on:hover>.sombra{opacity:.28}
+.prod.main .sombra{width:340px;height:340px;right:-70px;bottom:-80px;opacity:.14}
+.feat .sombra,.why>div .sombra{width:150px;height:150px;right:-26px;bottom:-30px;opacity:.16}
+.patron{opacity:.95}
